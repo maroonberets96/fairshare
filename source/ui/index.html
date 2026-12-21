@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FairShare</title>
+<link rel="stylesheet" href="app.css" />
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <img id="brand-logo" src="logo-dark.png" alt="FairShare" class="brand-logo" />
+      <div class="brand-sub">Service Charge Calculator</div>
+    </div>
+
+    <button id="btn-add-invoice" class="btn-primary btn-block">+ Add invoice</button>
+
+    <nav class="nav-group">
+      <div class="nav-heading">Workspace</div>
+      <button class="nav-item active" data-view="overview"><span>Overview</span></button>
+      <button class="nav-item" data-view="bills"><span>Bills &amp; invoices</span><span id="nav-review" class="nav-pill pill-amber">0</span></button>
+      <button class="nav-item" data-view="settings"><span>Settings</span></button>
+    </nav>
+
+    <div class="side-card">
+      <div class="side-card-label">Charges for</div>
+      <div class="side-card-val" id="side-year">2027-28</div>
+      <div class="side-card-sub" id="side-period">Costs from …</div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="theme-switcher" role="group" aria-label="Appearance">
+        <button type="button" class="theme-btn" data-theme-pref="light">Light</button>
+        <button type="button" class="theme-btn" data-theme-pref="dark">Dark</button>
+        <button type="button" class="theme-btn" data-theme-pref="system">Auto</button>
+      </div>
+      <button id="btn-import" class="btn-ghost btn-block">Import accountants' report</button>
+      <button id="btn-omni-in" class="btn-ghost btn-block">Import Omni charges</button>
+      <button id="btn-export" class="btn-ghost btn-block">Export to Excel</button>
+      <button id="btn-omni-out" class="btn-ghost btn-block">Export Omni upload file</button>
+      <button id="btn-folder" class="btn-ghost btn-block">Open data folder</button>
+    </div>
+  </aside>
+
+  <main class="main-area">
+    <!-- OVERVIEW -->
+    <section id="view-overview" class="view active">
+      <header class="topbar">
+        <div>
+          <h1 class="page-title">Overview</h1>
+          <p class="page-subtitle" id="ov-sub">Proposed weekly service charge per home, worked out from the bills.</p>
+        </div>
+        <div class="topbar-controls">
+          <input id="ov-search" type="search" class="search" placeholder="Search schemes…" />
+        </div>
+      </header>
+      <div id="ov-notice" class="alert info notice" hidden></div>
+      <div class="kpis" id="kpis"></div>
+      <div class="card table-card">
+        <table class="grid" id="ov-table">
+          <thead><tr>
+            <th>Scheme</th><th>Block</th><th class="num">Homes</th><th class="num">Current / wk</th>
+            <th class="num">Proposed / wk</th><th class="num">Change</th><th class="num">Per month</th>
+            <th class="num">Per year</th><th>Bills to check</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="footnote"><span id="ov-source">Current charges are from the 2026-27 rent schedule.</span> Proposed charges only include bills marked
+        <b>Included</b>; bills that need checking are left out until you decide.</p>
+    </section>
+
+    <!-- SCHEME DETAIL -->
+    <section id="view-scheme" class="view">
+      <header class="topbar">
+        <div>
+          <button class="link-back" id="btn-back">‹ Overview</button>
+          <h1 class="page-title" id="sc-title">Scheme</h1>
+          <p class="page-subtitle" id="sc-sub"></p>
+        </div>
+        <div class="topbar-controls">
+          <button class="btn-ghost" id="sc-add-fixed">+ Add yearly cost</button>
+          <button class="btn-ghost" id="sc-add-bill">+ Add bill</button>
+        </div>
+      </header>
+      <div class="sc-head">
+        <div class="big-card accent">
+          <div class="big-label">Proposed per week</div><div class="big-val" id="sc-weekly">£0.00</div>
+          <div class="big-sub" id="sc-change"></div>
+        </div>
+        <div class="big-card"><div class="big-label">Per month</div><div class="big-val" id="sc-monthly">£0.00</div><div class="big-sub">weekly × weeks ÷ 12</div></div>
+        <div class="big-card"><div class="big-label">Per year</div><div class="big-val" id="sc-annual">£0.00</div><div class="big-sub" id="sc-weeks"></div></div>
+        <div class="big-card edit-card">
+          <label>Homes in this block<input type="number" min="1" id="sc-units" /></label>
+          <label>Current charge / wk<input type="number" step="0.01" id="sc-current" /></label>
+        </div>
+      </div>
+      <div id="sc-review" class="alert" hidden></div>
+      <div class="card table-card">
+        <table class="grid lines" id="sc-lines">
+          <thead><tr><th>Cost heading</th><th class="num">Yearly cost</th><th class="num">Shared by</th>
+            <th class="num">Per home / year</th><th class="num">Uplift</th><th class="num">Per home / week</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="footnote">Click a heading to see the bills behind it. Per home / week = per home / year × (1 + uplift) ÷ weeks.
+        Recurring bills are scaled up from the cost period to 12 months.</p>
+      <h3 class="section-title">Homes in this block</h3>
+      <div class="card table-card">
+        <table class="grid" id="sc-homes">
+          <thead><tr><th>Prop key</th><th>Address</th><th>Tenant</th><th class="num">Omni charge now</th>
+            <th class="num">Proposed</th><th class="num">Omni slot</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- BILLS -->
+    <section id="view-bills" class="view">
+      <header class="topbar">
+        <div>
+          <h1 class="page-title">Bills &amp; invoices</h1>
+          <p class="page-subtitle">Every bill, the scheme and cost heading it belongs to, and whether it counts towards the service charge.</p>
+        </div>
+        <div class="topbar-controls">
+          <input id="bl-search" type="search" class="search" placeholder="Search supplier, description, address…" />
+          <select id="bl-scheme" class="select-pill"><option value="">All schemes</option></select>
+          <select id="bl-heading" class="select-pill"><option value="">All headings</option></select>
+        </div>
+      </header>
+      <div class="tabs" id="bl-tabs">
+        <button class="tab active" data-status="review">Needs review <span id="tab-review"></span></button>
+        <button class="tab" data-status="include">Included <span id="tab-include"></span></button>
+        <button class="tab" data-status="exclude">Excluded <span id="tab-exclude"></span></button>
+        <button class="tab" data-status="">All <span id="tab-all"></span></button>
+        <div class="tab-spacer"></div>
+        <div class="bulk" id="bulk" hidden>
+          <span id="bulk-count"></span>
+          <button class="btn-small ok" data-bulk="include">Include</button>
+          <button class="btn-small no" data-bulk="exclude">Exclude</button>
+          <select id="bulk-heading" class="select-pill small"><option value="">Change heading…</option></select>
+        </div>
+      </div>
+      <div class="card table-card scroll">
+        <table class="grid" id="bl-table">
+          <thead><tr><th class="chk"><input type="checkbox" id="bl-all" /></th><th>Date</th><th>Supplier</th><th>Address</th>
+            <th>Description</th><th class="num">Amount</th><th>Scheme</th><th>Heading</th><th>Treatment</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="footnote" id="bl-foot"></p>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="view-settings" class="view">
+      <header class="topbar">
+        <div>
+          <h1 class="page-title">Settings</h1>
+          <p class="page-subtitle">How the charges are worked out. Changes apply to every scheme straight away.</p>
+        </div>
+        <div class="topbar-controls"><button class="btn-primary" id="st-save">Save settings</button></div>
+      </header>
+      <div class="settings-grid">
+        <div class="card pad">
+          <h3>Cost period and charging year</h3>
+          <p class="hint">Bills dated in this period are used. Recurring bills are scaled to a full year
+            (e.g. 10 months of electricity × 12 ÷ 10).</p>
+          <div class="form-row"><label>Bills from<input type="date" id="st-from" /></label>
+            <label>Bills to<input type="date" id="st-to" /></label></div>
+          <div class="form-row"><label>Charges for year<input type="text" id="st-year" /></label>
+            <label>Charging weeks per year<input type="number" id="st-weeks" min="48" max="53" /></label></div>
+          <div class="form-row"><label>New charges start (Omni upload date)<input type="date" id="st-eff" /></label><span></span></div>
+          <h3 class="mt">Management charge</h3>
+          <p class="hint">Added as a percentage of the service costs for each home.</p>
+          <div class="form-row"><label>Management charge %<input type="number" step="0.5" id="st-mgmt" /></label><span></span></div>
+        </div>
+        <div class="card pad">
+          <h3>Cost headings and expected increase</h3>
+          <p class="hint">The uplift is the expected rise in each cost for the charging year. It is <b>multiplied</b>:
+            cost × (1 + uplift%), never added as pence.</p>
+          <table class="grid compact" id="st-headings"><thead><tr><th>Heading</th><th class="num">Uplift %</th></tr></thead><tbody></tbody></table>
+          <button class="btn-ghost mt" id="st-add-heading">+ Add heading</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Bill drawer -->
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <div><div class="drawer-kicker" id="dr-kicker">Bill</div><h2 id="dr-title">Edit bill</h2></div>
+    <button class="icon-btn" id="dr-close" title="Close">✕</button>
+  </div>
+  <div class="drawer-body">
+    <div id="dr-msg" class="alert" hidden></div>
+    <div class="seg" id="dr-status">
+      <button data-v="include">Included</button><button data-v="review">Needs review</button><button data-v="exclude">Excluded</button>
+    </div>
+    <div class="form-row"><label>Date<input type="date" id="f-date" /></label><label>Amount (£)<input type="text" id="f-amount" inputmode="decimal" /></label></div>
+    <div class="form-row"><label>Supplier<input type="text" id="f-supplier" /></label><label>Bill / invoice no.<input type="text" id="f-bill_no" /></label></div>
+    <label>Description<input type="text" id="f-description" /></label>
+    <label>Property address (as on the bill)<input type="text" id="f-address" /></label>
+    <div class="form-row"><label>Scheme<select id="f-estate_id"></select></label><label>Charge to<select id="f-block_id"></select></label></div>
+    <label>Cost heading<select id="f-heading"></select></label>
+    <label>Treatment<select id="f-cost_type"></select></label>
+    <div class="form-row" id="row-extra">
+      <label id="lbl-spread">Spread over (years)<input type="number" min="1" max="30" id="f-spread_years" /></label>
+      <label id="lbl-covers">Bill covers (months)<input type="number" step="0.1" min="0.1" id="f-covers_months" /></label>
+    </div>
+    <label>Why (shown on review)<input type="text" id="f-reason" /></label>
+    <label>Notes<textarea id="f-notes" rows="2"></textarea></label>
+    <div class="invoice-row">
+      <span id="f-invoice">No invoice attached</span>
+      <button class="btn-small" id="dr-open-inv" hidden>Open</button>
+      <button class="btn-small" id="dr-attach">Attach PDF…</button>
+    </div>
+    <div class="annual-preview" id="dr-preview"></div>
+  </div>
+  <div class="drawer-foot">
+    <button class="btn-text danger" id="dr-delete">Delete</button>
+    <div class="spacer"></div>
+    <button class="btn-ghost" id="dr-cancel">Cancel</button>
+    <button class="btn-primary" id="dr-save">Save</button>
+  </div>
+</aside>
+
+<div class="toast" id="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
